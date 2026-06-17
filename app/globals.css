@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0e0e0c;
+  --panel: #16150f;
+  --gold: #c8902f;
+  --gold-light: #dda94a;
+  --cream: #f4f0e6;
+  --container: 1200px;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  /* alias the Geist package's variable to our body token */
+  html {
+    --font-body: var(--font-geist-sans);
+  }
+
+  * {
+    border-color: rgba(200, 144, 47, 0.14);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto; /* Lenis owns smooth scroll */
+    background-color: var(--ink);
+  }
+
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-body), var(--font-body-ar), system-ui, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  /* Arabic uses the matched families for both display + body */
+  html[lang='ar'] body {
+    font-family: var(--font-body-ar), system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display), var(--font-display-ar), serif;
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] .font-display {
+    font-family: var(--font-display-ar), serif;
+    letter-spacing: 0;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  /* keep IMDAD / brand latin marks in the latin display even in AR mode */
+  .latin-lock {
+    font-family: var(--font-display), serif !important;
+    letter-spacing: 0.02em;
+  }
+
+  ::selection {
+    background: rgba(200, 144, 47, 0.3);
+    color: var(--cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Hide the native cursor only when our custom cursor is active (fine pointer) */
+  @media (pointer: fine) {
+    body.has-custom-cursor,
+    body.has-custom-cursor a,
+    body.has-custom-cursor button {
+      cursor: none;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 3rem);
+  }
+
+  .eyebrow {
+    font-family: var(--font-body), var(--font-body-ar), sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--gold);
+  }
+  html[lang='ar'] .eyebrow {
+    letter-spacing: 0.12em;
+    font-family: var(--font-body-ar), sans-serif;
+  }
+
+  .gold-text {
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 45%, #f1d79a 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(200, 144, 47, 0.4) 50%,
+      transparent
+    );
+  }
+
+  /* Reveal — base hidden state; JS adds .is-in (or reduced-motion shows all) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    will-change: transform, opacity;
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.9s var(--ease-luxe),
+      transform 0.9s var(--ease-luxe);
+  }
+}
+
+/* Reduced motion: everything visible, no transforms, no loops */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom cursor */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--gold-light);
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid rgba(200, 144, 47, 0.6);
+  transition:
+    width 0.25s var(--ease-luxe),
+    height 0.25s var(--ease-luxe),
+    margin 0.25s var(--ease-luxe),
+    background-color 0.25s var(--ease-luxe),
+    border-color 0.25s var(--ease-luxe);
+}
+.cursor-ring.is-hot {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  background: rgba(200, 144, 47, 0.14);
+  border-color: transparent;
+}
+
+/* gold sheen sweep for product cards */
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(244, 240, 230, 0.13) 45%,
+    rgba(221, 169, 74, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%) skewX(-12deg);
+  transition: transform 0.85s var(--ease-luxe);
+  pointer-events: none;
+}
+.sheen:hover::after,
+.sheen:focus-within::after {
+  transform: translateX(120%) skewX(-12deg);
+}
+
+/* noise/grain overlay for filmic depth */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
